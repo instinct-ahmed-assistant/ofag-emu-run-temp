@@ -18,13 +18,13 @@ python3 tap.py text "المخزون والنواقص" | tee -a out/steps.txt; sl
 adb shell input swipe 270 800 270 250 400; sleep 1; snap s3-stock-answer-scrolled
 adb shell input swipe 270 800 270 250 400; sleep 1; snap s3b-stock-answer-scrolled2
 # B) keyboard over the sheet
-python3 tap.py class "android.widget.EditText" | tee -a out/steps.txt; sleep 2; snap k1-keyboard-up; dumpime k1
+adb shell input tap 540 480; sleep 2; snap k1-keyboard-up; dumpime k1
 adb shell input text "stock"; sleep 1; snap k2-typed; dumpime k2
 adb shell input keyevent 66; sleep 3; snap k3-after-enter
 adb shell input keyevent 4; sleep 1; snap k4-after-back; dumpime k4
 # C) stock tools sheet opened directly (menu is disabled by design when the server call errors)
 start --es emuopen stock; sleep 2; snap t1-stock-tools
-adb shell input swipe 270 800 270 250 400; sleep 1; snap t2-stock-tools-scrolled
-python3 tap.py class "android.widget.EditText" | tee -a out/steps.txt; sleep 2; snap t3-stock-tools-keyboard; dumpime t3
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 1700 540 600 300; sleep 1; done; snap t2-stock-tools-scrolled
+python3 tap.py text "ابحث باسم الصنف" | tee -a out/steps.txt; sleep 2; snap t3-stock-tools-keyboard; dumpime t3
 adb shell input text "para"; sleep 1; snap t4-search-typed; dumpime t4
 adb logcat -d | grep -i "FATAL EXCEPTION\|ANR in" | head -5 > out/fatal.txt; echo "fatal lines: $(wc -l < out/fatal.txt)"
