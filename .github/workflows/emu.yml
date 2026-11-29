@@ -1,0 +1,31 @@
+name: emu
+on: workflow_dispatch
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decrypt the debug APK (synthetic-data build)
+        env: { EMU_APK_PW: "${{ secrets.EMU_APK_PW }}" }
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:EMU_APK_PW -in emu.apk.enc -out emu.apk && sha256sum emu.apk | cut -c1-16
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator run
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          script: ./run3.sh
+      - run: rm -f emu.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emu-evidence
+          path: out/
